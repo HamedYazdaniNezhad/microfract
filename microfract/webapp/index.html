@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MICRO-FRACT Explorer</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="Interactive deterministic models of microwave field, heating and fracture in polymer composites, with every equation shown.">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">MICRO-FRACT Explorer<small id="ver"></small></div>
+  <div class="sub">Microwave field → heat → stress → fracture in polymer composites, from molecules to laminates</div>
+  <span class="engine" id="engine">browser models</span>
+  <button id="btn-export" title="Download all current inputs and results as JSON">Export session</button>
+</header>
+<div class="layout">
+  <nav class="side" id="nav"></nav>
+  <main id="main"></main>
+</div>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="core.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

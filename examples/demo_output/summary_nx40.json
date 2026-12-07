@@ -1,0 +1,43 @@
+{
+  "mesh": {
+    "nx": 40,
+    "h_m": 1e-05,
+    "ell_m": 2.5e-05
+  },
+  "tier0": {
+    "field_enhancement_max_matrix": 3.034680115119463,
+    "field_enhancement_near_fibre_end_p99": 2.672535010809835
+  },
+  "heat": {
+    "E0_amp_V_per_m": 14000.0,
+    "eps_loss_assumed": 0.05,
+    "local_dT_K_at_real_field": 0.05427529727262481,
+    "local_dT_K_at_100x_field": 542.7529727076682,
+    "global_dT_K_input": 30.0
+  },
+  "peak_force_N_per_m": {
+    "reference": 12729.890862549426,
+    "thermal twin": 12626.127459065596,
+    "field p=-2.0e-03": 12672.617186863477,
+    "field p=-1.0e-03": 12642.830498238036,
+    "field p=-5.0e-04": 12628.745650101897,
+    "field p=-2.5e-04": 12624.312700996074,
+    "field p=+2.5e-04": 12630.747353213665,
+    "field p=+5.0e-04": 12634.29990574441,
+    "field p=+1.0e-03": 12623.764705444402,
+    "field p=+2.0e-03": 12627.875307611568
+  },
+  "thermal_twin_vs_reference": -0.00815116206448363,
+  "field_effect_vs_twin": {
+    "field p=-2.0e-03": 0.003682025858570137,
+    "field p=-1.0e-03": 0.0013228948643668748,
+    "field p=-5.0e-04": 0.0002073629499457219,
+    "field p=-2.5e-04": -0.00014373037777459796,
+    "field p=+2.5e-04": 0.00036589953357002436,
+    "field p=+5.0e-04": 0.000647264706087336,
+    "field p=+1.0e-03": -0.00018713209009280085,
+    "field p=+2.0e-03": 0.0001384310867793559
+  },
+  "note": "Placeholder material data; verification/sensitivity output, not predictions.",
+  "runtime_s": 129.18709111213684
+}

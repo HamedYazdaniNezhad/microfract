@@ -1,0 +1,59 @@
+# =============================================================================
+# MICRO-FRACT  Tier 1  -  Thermal-twin run (no field, same energy input)
+# -----------------------------------------------------------------------------
+# Starts from the SAME initial data file and seed policy as the field-on run,
+# uses the SAME bath thermostat and barostat, but replaces the field with a
+# heat source in the measured region that injects, segment by segment, the
+# energy the field deposited there. The schedule is generated from the
+# field-on output by:
+#   python ../tools/make_thermal_twin.py nemd_r01.dat --out twin_schedule_r01.lmp
+#
+# Field-specific effect := (field-on observable) - (thermal-twin observable),
+# evaluated over matched replica sets.
+#
+# Units: real. Status: TEMPLATE (not executed here; check fix heat syntax for
+# your LAMMPS version).
+# =============================================================================
+
+variable  T0     index 300.0
+variable  seed   index 4928459
+variable  tag    index r01
+variable  baro   index 1
+variable  bathw  index 8.0
+variable  nout   index 20
+variable  dt     index 1.0
+
+include   in.settings.lmp
+timestep  ${dt}
+
+variable  zbl  equal zlo+${bathw}
+variable  zbh  equal zhi-${bathw}
+region    bathlo block INF INF INF INF INF ${zbl} units box
+region    bathhi block INF INF INF INF ${zbh} INF units box
+region    bath   union 2 bathlo bathhi
+group     bath   region bath
+group     meas   subtract all bath
+
+compute   Tmeas meas temp
+compute   Tbath bath temp
+variable  Lx equal lx
+variable  Ly equal ly
+variable  Lz equal lz
+variable  Vol equal vol
+
+fix       integ all nve
+fix       therm bath langevin ${T0} ${T0} 100.0 ${seed} zero yes
+if "${baro} == 1" then "fix press all press/berendsen aniso 1.0 1.0 1000.0"
+
+thermo_style custom step time temp c_Tmeas c_Tbath press pe vol
+thermo    1000
+run       20000
+reset_timestep 0
+
+fix       ts all ave/time 1 1 ${nout} c_Tmeas c_Tbath v_Lx v_Ly v_Lz v_Vol &
+          file twin_${tag}.dat title2 "# step Tmeas Tbath Lx Ly Lz Vol"
+
+# Segments of "fix twinheat meas heat 1 <eflux kcal/mol/fs>" + "run <n>":
+include   twin_schedule_${tag}.lmp
+
+write_data twin_${tag}_final.data

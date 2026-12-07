@@ -1,0 +1,67 @@
+# =============================================================================
+# MICRO-FRACT  Tier 1  -  Epoxy curing (REACTER) with and without a field
+# -----------------------------------------------------------------------------
+# Cures an epoxy/amine mixture with fix bond/react while an oscillating field
+# acts. Run the same script with E0 = 0 as the control, and with the
+# thermal-twin heat schedule as the thermal control. Freeze snapshots at
+# target conversions for the mid-cure cases (2 and 4 of the case matrix).
+#
+# You must supply: pre/post molecule templates and map files for each
+# reaction (primary amine + epoxide, secondary amine + epoxide), built for
+# your resin (e.g. Araldite LY1564 + hardener) with the LAMMPS REACTER tools.
+#
+# Units: real. Status: TEMPLATE with placeholders <...>. Check the fix
+# bond/react page of your LAMMPS version (stabilization group names have
+# changed between releases).
+# =============================================================================
+
+variable  E0     index 0.0          # V/A; 0.0 for the field-off control
+variable  fGHz   index 2.45
+variable  T0     index 400.0        # cure temperature, K (accelerated in MD)
+variable  seed   index 12021
+variable  tag    index cure_r01
+variable  nchunk index 200000       # steps between conversion checks (200 ps)
+variable  nmax   index 100          # max chunks
+variable  dt     index 1.0
+
+include   in.settings.lmp           # must include "extra/special/per/atom" etc. as REACTER needs
+timestep  ${dt}
+
+molecule  pre1  <rxn1_pre.molecule>
+molecule  post1 <rxn1_post.molecule>
+molecule  pre2  <rxn2_pre.molecule>
+molecule  post2 <rxn2_post.molecule>
+
+fix       rxns all bond/react stabilization yes statted_grp 0.03 &
+          react rxn1 all 1 0.0 <cutoff_A> pre1 post1 <rxn1_map.txt> prob 1.0 ${seed} &
+          react rxn2 all 1 0.0 <cutoff_A> pre2 post2 <rxn2_map.txt> prob 1.0 ${seed}
+
+# Thermostat only the non-reacting atoms (REACTER relaxes reacting sites itself)
+fix       nvt1 statted_grp_REACT nvt temp ${T0} ${T0} 100.0
+fix       relax bond_react_MASTER_group temp/rescale 1 ${T0} ${T0} 10 1
+
+variable  w   equal 2.0*PI*${fGHz}*1.0e-6
+variable  Ez  equal ${E0}*sin(v_w*time)
+if "${E0} != 0.0" then "fix field all efield 0.0 0.0 v_Ez"
+
+# Conversion bookkeeping: f_rxns[1], f_rxns[2] = cumulative reaction counts
+variable  n1 equal f_rxns[1]
+variable  n2 equal f_rxns[2]
+variable  conv equal (v_n1+v_n2)/<number_of_epoxide_groups>
+thermo_style custom step time temp press v_n1 v_n2 v_conv
+thermo    10000
+
+# Save snapshots when conversion crosses target values (approx. 0.3, 0.5, gel, 0.8, 0.95)
+variable  i loop ${nmax}
+label     cureloop
+  run     ${nchunk}
+  if "${conv} >= 0.30 && ${conv} < 0.32" then "write_data ${tag}_a030.data"
+  if "${conv} >= 0.50 && ${conv} < 0.52" then "write_data ${tag}_a050.data"
+  if "${conv} >= 0.80 && ${conv} < 0.82" then "write_data ${tag}_a080.data"
+  if "${conv} >= 0.95" then "write_data ${tag}_a095.data" "jump SELF endcure"
+  next    i
+  jump    SELF cureloop
+label     endcure
+
+# Post-process each snapshot with tools/network_topology.py (loops, dangling
+# ends, shortest-path statistics) and compare E0 > 0, E0 = 0 and thermal twin.

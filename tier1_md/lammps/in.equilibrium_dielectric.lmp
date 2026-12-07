@@ -1,0 +1,52 @@
+# =============================================================================
+# MICRO-FRACT  Tier 1  -  Equilibrium run for linear-response dielectric loss
+# -----------------------------------------------------------------------------
+# No field. Records the polarisation current J = sum(q v) every nout steps
+# (always well defined, also for networks that span the periodic box) and,
+# optionally, the total dipole M (only meaningful when every molecule is whole,
+# e.g. uncured or pre-gel mixtures). Post-process with
+#   python ../tools/dielectric_analysis.py --current eq_r01.dat --dt-out 2 ...
+#
+# Units: real. Status: TEMPLATE (not executed here; check against your LAMMPS).
+# =============================================================================
+
+variable  T0     index 300.0
+variable  seed   index 7781
+variable  tag    index r01
+variable  nout   index 2          # sample every 2 fs: resolves fast librations
+variable  nprod  index 10000000   # 10 ns; low-frequency loss needs long runs
+variable  bathw  index 8.0
+variable  dipole index 0          # 1 = also write total dipole (molecular systems only)
+variable  dt     index 1.0
+
+include   in.settings.lmp
+timestep  ${dt}
+
+variable  zbl  equal zlo+${bathw}
+variable  zbh  equal zhi-${bathw}
+region    bathlo block INF INF INF INF INF ${zbl} units box
+region    bathhi block INF INF INF INF ${zbh} INF units box
+region    bath   union 2 bathlo bathhi
+group     bath   region bath
+
+variable  jx atom q*vx
+variable  jy atom q*vy
+variable  jz atom q*vz
+compute   J all reduce sum v_jx v_jy v_jz
+variable  Vol equal vol
+
+fix       integ all nve
+fix       therm bath langevin ${T0} ${T0} 100.0 ${seed} zero yes
+
+thermo_style custom step time temp press pe vol
+thermo    10000
+run       50000
+reset_timestep 0
+
+fix       jout all ave/time 1 1 ${nout} c_J[1] c_J[2] c_J[3] v_Vol file eq_${tag}.dat &
+          title2 "# step Jx Jy Jz(e*A/fs) Vol(A^3)"
+# Total dipole (columns: step Mx My Mz in e*A); molecular systems only
+if "${dipole} == 1" then &
+   "compute M all dipole" &
+   "fix mout all ave/time 1 1 ${nout} c_M[1] c_M[2] c_M[3] file dip_${tag}.dat"
+run       ${nprod}

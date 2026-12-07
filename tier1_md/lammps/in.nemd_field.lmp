@@ -1,0 +1,88 @@
+# =============================================================================
+# MICRO-FRACT  Tier 1  -  Oscillating-field NEMD with a remote thermostat
+# -----------------------------------------------------------------------------
+# Applies E_z(t) = E0 sin(2 pi f t) to every charged atom. Only two slabs at the
+# box edges (the "bath") are thermostatted, so field-driven motion in the
+# measured region is not damped away. Writes the field, the polarisation
+# current J = sum(q v), regional temperatures, absorbed power and box lengths.
+#
+# Units: real  (Angstrom, fs, kcal/mol, e, V/Angstrom, K)
+#
+# Run (example):
+#   lmp -in in.nemd_field.lmp -var E0 0.005 -var fGHz 2.45 -var ncyc 10 \
+#       -var T0 300 -var seed 4928459 -var tag r01 -var baro 1
+#
+# Requires: in.settings.lmp (yours) defining force-field styles and read_data.
+# Status: TEMPLATE. Written against the LAMMPS manual (fix efield, fix langevin,
+# fix press/berendsen, compute reduce) but not executed in this workspace.
+# Check every command against the manual of the LAMMPS version you use.
+# =============================================================================
+
+# ---- user parameters (override with -var) -----------------------------------
+variable  E0       index 0.005      # field amplitude, V/Angstrom (0.005 V/A = 5e7 V/m)
+variable  fGHz     index 2.45       # field frequency, GHz
+variable  ncyc     index 10         # number of field cycles in production
+variable  T0       index 300.0      # bath temperature, K
+variable  seed     index 4928459    # Langevin seed (change per replica!)
+variable  tag      index r01        # replica tag used in output file names
+variable  baro     index 1          # 1 = anisotropic barostat (measures eigenstrain), 0 = fixed box
+variable  bathw    index 8.0        # thickness of each bath slab, Angstrom
+variable  nout     index 20         # output interval for time series, steps
+variable  dt       index 1.0        # timestep, fs
+
+# ---- system ------------------------------------------------------------------
+include   in.settings.lmp
+timestep  ${dt}
+
+# ---- regions and groups: bath slabs at z-edges, measured region in between ---
+variable  zbl  equal zlo+${bathw}
+variable  zbh  equal zhi-${bathw}
+region    bathlo block INF INF INF INF INF ${zbl} units box
+region    bathhi block INF INF INF INF ${zbh} INF units box
+region    bath   union 2 bathlo bathhi
+group     bath   region bath
+group     meas   subtract all bath
+# For melts (PEEK above Tm) atoms diffuse; use dynamic groups instead:
+#   group bath dynamic all region bath every 100
+
+# ---- field definition -------------------------------------------------------
+variable  w      equal 2.0*PI*${fGHz}*1.0e-6          # angular frequency, rad/fs
+variable  per    equal 1.0e6/${fGHz}                   # period, fs (2.45 GHz -> 408163 fs)
+variable  nprod  equal round(${ncyc}*v_per/${dt})
+variable  Ez     equal ${E0}*sin(v_w*time)
+
+# ---- observables -------------------------------------------------------------
+compute   Tmeas meas temp
+compute   Tbath bath temp
+variable  jx atom q*vx
+variable  jy atom q*vy
+variable  jz atom q*vz
+compute   Jall  all  reduce sum v_jx v_jy v_jz         # e*A/fs
+compute   Jmeas meas reduce sum v_jx v_jy v_jz
+variable  Pall  equal v_Ez*c_Jall[3]                    # eV/fs absorbed by whole box
+variable  Pmeas equal v_Ez*c_Jmeas[3]                   # eV/fs absorbed by measured region
+variable  Lx equal lx
+variable  Ly equal ly
+variable  Lz equal lz
+variable  Vol equal vol
+
+# ---- integrator, remote thermostat, optional barostat -----------------------
+fix       integ all nve
+fix       therm bath langevin ${T0} ${T0} 100.0 ${seed} zero yes
+if "${baro} == 1" then "fix press all press/berendsen aniso 1.0 1.0 1000.0"
+
+# ---- short field-off settle with the same thermostatting --------------------
+thermo_style custom step time temp c_Tmeas c_Tbath press pe vol
+thermo    1000
+run       20000
+reset_timestep 0
+
+# ---- production with field ---------------------------------------------------
+fix       field all efield 0.0 0.0 v_Ez
+fix       ts all ave/time 1 1 ${nout} v_Ez c_Jall[1] c_Jall[2] c_Jall[3] c_Jmeas[3] &
+          c_Tmeas c_Tbath v_Pall v_Pmeas v_Lx v_Ly v_Lz v_Vol &
+          file nemd_${tag}.dat title2 "# step Ez(V/A) Jx Jy Jz(e*A/fs) Jmeas_z Tmeas Tbath Pall Pmeas(eV/fs) Lx Ly Lz Vol(A^3)"
+thermo_style custom step time v_Ez c_Tmeas c_Tbath press vol
+run       ${nprod}
+
+write_data nemd_${tag}_final.data
