@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Overview: two-minute explainer video (plays on arrival, muted; `docs/media/`).
+- Overview: worked example, heating a carbon-fibre/PEEK tape to 450 °C, with a calculator for energy, flux, field and power,
+  and buttons that open modules 8, 9, 1 and 4 with the example's inputs.
+- Links to the source code and the funding acknowledgement (EPSRC EP/R016828/1) on every page.
+
 ## 0.4.0
 - Interactive explorer (`microfract gui`): ten modules from source to laminate, step-by-step equations with the
   user's numbers, plots, CSV/JSON export; works in the browser alone or with the local Python engine.

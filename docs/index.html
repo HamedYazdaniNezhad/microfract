@@ -102,6 +102,24 @@ footer { margin-top: 40px; font-size: 12.5px; color: var(--muted); border-top: 1
 @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } nav.side { position: static; height: auto; } .grid2 { grid-template-columns: 1fr; } header.top .sub { display: none; } main { padding: 16px; } }
 @media (max-width: 600px) { .inputs .row { grid-template-columns: 1fr 110px 56px; } header.top { flex-wrap: wrap; gap: 8px; } }
 @media print { header.top, nav.side { display: none; } .layout { display: block; } }
+
+/* overview: explainer video and worked example */
+figure.hero { margin: 4px 0 14px; max-width: 1000px; }
+.hero-video { width: 100%; aspect-ratio: 16 / 9; display: block; background: #0b1224; border-radius: 12px; box-shadow: 0 6px 24px rgba(15, 23, 42, 0.18); }
+figure.hero figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+.startrow { margin: 4px 0 8px; }
+a.b { text-decoration: none; display: inline-block; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 6px 12px; font: 13px var(--sans); color: var(--ink); }
+a.b.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+a.b.primary:hover { background: #174a88; }
+section.wx { margin-top: 34px; padding-top: 6px; border-top: 1px solid var(--line); }
+section.wx h3 { margin: 26px 0 8px; display: flex; align-items: center; gap: 10px; }
+.wxn { display: inline-flex; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 14px; align-items: center; justify-content: center; flex: none; }
+table.wxt td:last-child { color: var(--muted); font-size: 13px; }
+.wxans { margin-top: 24px; font-size: 15px; }
+.wxleft { color: var(--muted); font-size: 13.5px; }
+.wx .eq, .wx .steps .eq { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+.wx table.t { display: block; overflow-x: auto; max-width: 100%; }
+@media (max-width: 1000px) { body.ov main { order: -1; } body.ov nav.side { border-top: 1px solid var(--line); } }
 </style>
 </head>
 <body>
@@ -419,6 +437,9 @@ window.MF_DATA = {"phasefield":{"materials":{"epoxy LY1564/3487 cured":{"referen
   const FUNDING = { ref: "EP/R016828/1", url: "https://gtr.ukri.org/projects?ref=EP%2FR016828%2F1" };
   const REPO = "https://github.com/HamedYazdaniNezhad/microfract";
   const ext = (href, text) => h("a", { href, target: "_blank", rel: "noopener" }, text);
+  const SITE = "https://hamedyazdaninezhad.github.io/microfract/";
+  const VIDEO = { file: "media/fibres-not-fields.mp4", poster: "media/poster.jpg", mb: 14 };
+  let INTRO_PLAYED = false;                                   // autoplay once per visit
   const M = window.MF, DATA = window.MF_DATA || {};
   const { C } = M;
   const SHARED = { E0: M.multimodeCavityField(440) };      // V/m, shared applied field
@@ -1019,13 +1040,128 @@ window.MF_DATA = {"phasefield":{"materials":{"epoxy LY1564/3487 cured":{"referen
     },
   });
 
+  // ------------------------------------------------------------------ overview: video and worked example
+  function openWith(id, vals, run) {          // open a module with given inputs (and run it)
+    const m = MODS.find((x) => x.id === id);
+    STATE[id] = { v: Object.assign(defaults(m), vals), autorun: !!run };
+    if (location.hash === "#" + id) go(id); else location.hash = id;
+  }
+  function heroVideo(allowAuto) {
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const auto = allowAuto && !INTRO_PLAYED && !reduce;
+    const v = h("video", { class: "hero-video", controls: "", muted: "", playsinline: "", preload: auto ? "auto" : "metadata",
+      poster: (location.hostname.endsWith("github.io") ? "" : SITE) + VIDEO.poster, "aria-label": "Fibres, not fields: animated explainer of the paper, no sound" },
+      h("source", { src: VIDEO.file, type: "video/mp4" }), h("source", { src: SITE + VIDEO.file, type: "video/mp4" }));
+    v.muted = true;
+    if (auto) { INTRO_PLAYED = true; v.setAttribute("autoplay", ""); v.autoplay = true; }
+    return h("figure", { class: "hero" }, v,
+      h("figcaption", {}, h("b", {}, "Fibres, not fields"), ": the paper in about two minutes, from a 12 cm wave down to 0.1 nm bonds and back up to the laminate. No sound. ",
+        "Panels marked MODEL OUTPUT are drawn from the models on this page. ", ext(SITE + VIDEO.file, `Download the video (MP4, ${VIDEO.mb} MB)`), "."));
+  }
+  function workedExample() {
+    const box = h("section", { id: "worked-example", class: "wx" });
+    const peek = POLYMERS["PEEK 450G"], bd = M.breakdownFields(10e-3, 2.45e9, peek.er, peek.el, peek.Ebd * 1e6);
+    const lam = { lay: "UD (all 0°)", np: 1, t: 0.25, pol: "across 0° fibres (y)", sL: 1e4, sT: 73, er: 12, f: 2.45 };
+    const btn = (label, fn) => h("button", { class: "b primary", onclick: fn }, label);
+    const stepHead = (n, title) => h("h3", {}, h("span", { class: "wxn" }, n), title);
+    box.append(
+      h("h2", {}, "Worked example: heating a carbon-fibre/PEEK tape to 450 °C"),
+      h("p", {}, "A unidirectional tape, 60% carbon fibre by volume in PEEK, 0.25 mm thick and 20 mm wide and not yet consolidated, must reach 450 °C before it can be processed. How long do microwaves take, and what settings bring it there in a fraction of a second? Five steps answer it. Each button opens a module with these values already entered."),
+      h("table", { class: "t wxt" }, h("tr", {}, ["Input", "Value", "Basis"].map((x) => h("th", {}, x))),
+        [["Fibre volume fraction", "0.60", "given"],
+          ["Density ρ", "1,600 kg/m³", "0.6 × 1,800 (T700S fibre) + 0.4 × 1,300 (PEEK 450G)"],
+          ["Mean specific heat c̄, 20–450 °C", "1,300 J/(kg K)", "943 at room temperature (fibre 752, PEEK 1,340, by mass). Both rise with temperature, and melting the PEEK crystals adds about 14 kJ/kg (130 J/g at full crystallinity). Check against a DSC trace of your tape."],
+          ["Conductivity along / across the fibres", "10,000 / 73 S/m", "module 8 defaults. Across the fibres it is set by fibre contacts (30–200 S/m)."],
+          ["Ply permittivity", "12", "module 8 default"],
+          ["Thickness, width", "0.25 mm, 20 mm", "given"]].map((r) => h("tr", {}, r.map((c, j) => h("td", j === 1 ? { class: "num" } : {}, c))))));
+
+    // step 1
+    const x = 73 * 0.25e-3 * M.ETA0, Asheet = 4 * x / (2 + x) ** 2;
+    box.append(stepHead(1, "How much of the microwave power the tape absorbs (module 8)"),
+      h("div", { class: "btnrow" }, btn("Open module 8 with these values", () => openWith("laminate", lam)),
+        h("button", { class: "b", onclick: () => openWith("laminate", Object.assign({}, lam, { pol: "along 0° fibres (x)" })) }, "Same, field along the fibres")),
+      h("p", {}, "With the electric field across the fibres the tape absorbs ", h("b", {}, "35%"), ", reflects 60% and lets 5% through, and the heat spreads through the whole thickness. With the field along the fibres it absorbs only 1% and reflects 99%. So the field should run across the fibres. The frequency sweep shows the same 35% from 0.9 to 18 GHz: a tape this thin acts as a resistive sheet, so any frequency band can be used. Changing the across-fibre conductivity to 30 or 200 S/m moves absorption to 49% or 17%, the largest uncertainty in the estimate."),
+      h("div", { class: "step" }, h("div", { class: "why" }, "Thin resistive sheet in free space"),
+        h("div", { class: "eq", html: K(`\\begin{aligned}x&=\\sigma_T\\,h\\,\\eta_0=73\\times${T(0.25e-3)}\\times${T(M.ETA0)}=${T(x, 3)}\\\\[2pt] A&=\\dfrac{4x}{(2+x)^2}=${T(Asheet, 3)}\\end{aligned}`, true) })));
+
+    // step 2: calculator
+    const cv = { t: 0.5, A: 34.9, rho: 1600, c: 1300, T0: 20, T1: 450, hmm: 0.25, wmm: 20, Lmm: 50 };
+    const calcIn = h("div", { class: "card inputs" }), calcOut = h("div", {}), calcSteps = h("div", { class: "steps" }), calcTab = h("div", {});
+    const rows = [["t", "Time to reach the target", "s"], ["A", "Absorbed fraction (step 1)", "%"], ["rho", "Density", "kg/m³"], ["c", "Mean specific heat", "J/(kg K)"],
+      ["T0", "Start temperature", "°C"], ["T1", "Target temperature", "°C"], ["hmm", "Thickness", "mm"], ["wmm", "Tape width", "mm"], ["Lmm", "Heated length (applicator)", "mm"]];
+    let last = {};
+    const calc = () => {
+      const E2 = cv.rho * cv.c * (cv.T1 - cv.T0) * cv.hmm * 1e-3, qa = E2 / cv.t, S = qa / (cv.A / 100), Epk = Math.sqrt(2 * S * M.ETA0);
+      const P = S * cv.wmm * 1e-3 * cv.Lmm * 1e-3, Pv = cv.rho * cv.c * (cv.T1 - cv.T0) * cv.wmm * 1e-3 * cv.hmm * 1e-3;
+      last = { S, Epk, P };
+      calcOut.innerHTML = "";
+      const warn = Epk > bd.air;
+      calcOut.append(h("div", { class: "results" }, [
+        ["Energy per area", fmt(E2 / 1e4, 3), "J/cm²"], ["Absorbed flux", fmt(qa / 1e4, 3), "W/cm²"], ["Incident flux", fmt(S / 1e4, 3), "W/cm²", true],
+        ["Peak field of that flux", fmt(Epk / 1e3, 3), "kV/m", false, warn], ["Incident power, heated zone", fmt(P / 1e3, 3), "kW"], ["Absorbed power per tape speed", fmt(Pv / 1e3, 3), "kW per m/s"],
+      ].map(([k, v, un, hl, w]) => h("div", { class: "res" + (hl ? " hl" : "") + (w ? " warn" : "") }, h("div", { class: "k" }, k), h("div", { class: "v", html: `${v}<small>${un}</small>` })))),
+      h("div", { class: "note" + (warn ? " off" : "") }, warn
+        ? `This field is above ${fmt(bd.air / 1e3, 2)} kV/m, at which bare cut fibre ends arc in air when the field has a component along the fibres (step 5). Keep the field across the fibres.${Epk > bd.matrix ? ` It is also above ${fmt(bd.matrix / 1e3, 2)} kV/m, at which fibre ends arc inside PEEK.` : ""}`
+        : "This field is below the arcing threshold of bare fibre ends in air."));
+      calcSteps.innerHTML = "";
+      [["Energy per unit area to heat the tape", `E''=\\rho\\,\\bar c\\,(T_1-T_0)\\,h=${T(cv.rho)}\\times${T(cv.c)}\\times${T(cv.T1 - cv.T0)}\\times${T(cv.hmm * 1e-3)}=${T(E2)}${u("J\\,m^{-2}")}`],
+        ["Absorbed and incident flux", `q_{abs}=\\dfrac{E''}{t}=${T(qa)}${u("W\\,m^{-2}")},\\quad S=\\dfrac{q_{abs}}{A}=${T(S)}${u("W\\,m^{-2}")}`],
+        ["Peak field of a plane wave carrying that flux (as in module 1)", `E_{pk}=\\sqrt{2S\\eta_0}=\\sqrt{2\\times${T(S)}\\times${T(M.ETA0)}}=${T(Epk)}${u("V\\,m^{-1}")}`],
+        ["Incident power on the heated zone; absorbed power in continuous feed", `P=S\\,w\\,L_h=${T(P)}${u("W")},\\quad \\dfrac{P_{abs}}{v}=\\rho\\,\\bar c\\,(T_1-T_0)\\,w\\,h=${T(Pv)}${u("J\\,m^{-1}")}`]]
+        .forEach(([t, tex]) => calcSteps.append(h("div", { class: "step" }, h("div", { class: "t" }, t), h("div", { class: "eq", html: K(tex, true) }))));
+      calcTab.innerHTML = "";
+      calcTab.append(h("table", { class: "t" }, h("tr", {}, ["Time", "Incident flux", "Absorbed flux", "Peak field", "Power, heated zone"].map((z) => h("th", {}, z))),
+        [1, 0.5, 0.25, 0.1].map((tt) => { const q = E2 / tt, s2 = q / (cv.A / 100);
+          return h("tr", {}, [`${tt} s`, `${fmt(s2 / 1e4, 3)} W/cm²`, `${fmt(q / 1e4, 3)} W/cm²`, `${fmt(Math.sqrt(2 * s2 * M.ETA0) / 1e3, 3)} kV/m`, `${fmt(s2 * cv.wmm * cv.Lmm * 1e-6 / 1e3, 3)} kW`].map((c, j) => h("td", j ? { class: "num" } : {}, c))); })));
+    };
+    rows.forEach(([k, label, un]) => {
+      const ctl = h("input", { type: "number", step: "any", value: cv[k] });
+      ctl.addEventListener("input", () => { const val = parseFloat(ctl.value); if (isFinite(val) && val > 0) { cv[k] = val; calc(); } });
+      calcIn.append(h("div", { class: "row" }, h("label", {}, label), ctl, h("span", { class: "unit" }, un)));
+    });
+    calc();
+    box.append(stepHead(2, "Energy, flux, field and power (calculator)"),
+      h("p", {}, "Heating the tape to 450 °C takes a fixed energy per unit area. Dividing by the absorbed fraction and the time gives the incident flux, and from it the field and the source power. Change any value; the steps below show the numbers."),
+      h("div", { class: "grid2" }, calcIn, calcOut), calcTab,
+      h("details", { class: "steps-box" }, h("summary", {}, "Calculation steps and equations"), calcSteps));
+
+    // step 3
+    box.append(stepHead(3, "Check the heating over time (module 9)"),
+      h("div", { class: "btnrow" }, btn("Open module 9 with the time and flux above", () => openWith("cure", {
+        mode: "microwave (2.45 GHz)", L: cv.hmm, rate: 1e7, hold: cv.T1, hours: +(cv.t / 3600).toPrecision(6), dt: Math.min(0.001, cv.t / 200),
+        rho: cv.rho, cp: cv.c, kz: 0.4, wr: 0.325, Hr: 0, hc: 55, smax: +last.S.toPrecision(4), sL: 1e4, sT: 73 }, true))),
+      h("p", {}, "Module 9 solves the heating through the thickness over time. The button sets the duration to your time, the incident flux to the value above, the reaction enthalpy to zero (PEEK does not cure), a very fast ramp so the microwaves are on from the start, a hold at 450 °C where they switch off, and a face loss coefficient of 55 W/(m² K) that includes radiation at 450 °C. ",
+        h("b", {}, "Expected: "), "the face peak reaches about 450 °C at the end of the run (450.8 °C for 0.5 s and 128 W/cm²), with no temperature difference through the thickness, because conduction evens it out in 0.08 s. Read the result cards: the plots record once a minute, so they show nothing for runs under a second. Ignore the cure cards. Module 9 lights both faces with mixed field directions; for this tape that comes within about 7% of one face lit with the field across the fibres."));
+
+    // step 4
+    box.append(stepHead(4, "Field strength and source power (module 1)"),
+      h("div", { class: "btnrow" }, btn("Open module 1 for this flux", () => openWith("sources", { P: +last.S.toPrecision(4), A: 1 })),
+        h("button", { class: "b", onclick: () => openWith("sources", { P: +last.P.toPrecision(4) }) }, "WR-340 waveguide at the zone power")),
+      h("p", {}, "With the cavity face area set to 1 m² and the power set to the flux, the “Multimode cavity field” card gives the peak field of that flux (31 kV/m for 128 W/cm²). The second button puts the zone power into a WR-340 waveguide; its TE₁₀ card gives the field at the guide centre (27 kV/m for 1.28 kW)."));
+
+    // step 5
+    box.append(stepHead(5, "Arcing at cut fibre ends (module 4)"),
+      h("div", { class: "btnrow" }, btn("Open module 4 with PEEK and long fibres", () => openWith("fibre", { mat: "PEEK 450G", er: peek.er, el: peek.el, Ebd: peek.Ebd, k: peek.k, l: 10 }))),
+      h("p", {}, `With PEEK and a fibre half-length of 10 mm, cut fibre ends arc at an applied field along the fibres of ${fmt(bd.air / 1e3, 2)} kV/m in air, ${fmt(bd.matrix / 1e3, 2)} kV/m inside PEEK and ${fmt(bd.paschen / 1e3, 2)} kV/m across a fibre break. Every field needed for sub-second heating is above the first, so bare cut ends arc if any field component runs along the fibres: a second reason to keep the field across them and the cut ends out of the strongest field. Below about 0.25 s the field approaches the limits inside the resin.`));
+
+    box.append(h("div", { class: "note wxans" }, h("b", {}, "Answer. "),
+      "With the field across the fibres, the tape needs about 22 J/cm² and absorbs about 35% of the incident power at any frequency from 0.9 to 18 GHz. It reaches 450 °C in 0.5 s at about 128 W/cm² incident (31 kV/m), 1.3 kW over a 20 × 50 mm zone, or in 0.1 s at 640 W/cm² (69 kV/m), close to the arcing limit inside the resin."),
+      h("p", { class: "wxleft" }, h("b", {}, "Not included: "), "an applicator. The page treats free space with the wave arriving straight on; a tuned applicator, or a metal reflector behind the tape, can raise absorption well above 35% and lower every power above. Conductivity and specific heat are held constant, with melting folded into the mean specific heat. PEEK degrades faster the longer it stays at 450 °C, so control of overshoot matters as much as speed."));
+    return box;
+  }
+
   // ------------------------------------------------------------------ static pages
   const STATIC = {
     overview: {
-      title: "MICRO-FRACT Explorer", render(main) {
+      title: "MICRO-FRACT Explorer", render(main, allowAuto = true) {
         main.append(h("h1", {}, "MICRO-FRACT Explorer"),
           h("p", { class: "lead" }, "Deterministic models that follow a microwave field from the source, through molecules, particles, carbon fibres and their interfaces, to crack growth and to laminate heating. Every module shows its inputs, results, plots and each equation with your numbers substituted. Defaults reproduce the paper."),
+          heroVideo(allowAuto),
+          h("div", { class: "btnrow startrow" }, h("a", { class: "b primary", href: "#example" }, "Worked example: heat a carbon-fibre/PEEK tape to 450 °C"),
+            h("a", { class: "b", href: REPO, target: "_blank", rel: "noopener" }, "Source code")),
+          h("h2", {}, "The ten modules"),
           h("div", { class: "flow" }, MODS.map((m) => h("a", { href: "#" + m.id }, h("i", {}, `${m.n} · ${m.scale}`), h("b", {}, m.title), h("span", {}, m.lead.split(". ")[0] + ".")))),
+          workedExample(),
           h("h2", {}, "Closed forms of the paper"),
           h("div", { class: "card", html: [
             ["(1) charging length", "l_d \\approx a\\sqrt{\\dfrac{\\Lambda\\,\\sigma_f}{\\omega\\,\\varepsilon_0\\,\\varepsilon'}}"],
@@ -1124,7 +1260,8 @@ window.MF_DATA = {"phasefield":{"materials":{"epoxy LY1564/3487 cured":{"referen
         stepsBox.append(h("div", { class: "step" }, h("div", { class: "t" }, s.t), s.why ? h("div", { class: "why" }, s.why) : null, h("div", { class: "eq", html: K(tex, true) }), s.src ? h("div", { class: "src" }, "Source: " + s.src) : null));
       }
     }
-    if (m.live === false && !st.last) { right.append(h("div", { class: "note" }, `Set the inputs and press “${m.runLabel}”. A 4-hour cure takes about a second.`)); }
+    if (st.autorun) { st.autorun = false; compute(); }
+    else if (m.live === false && !st.last) { right.append(h("div", { class: "note" }, `Set the inputs and press “${m.runLabel}”. A 4-hour cure takes about a second.`)); }
     else compute();
   }
   function engineBox(m, eng, st) {
@@ -1193,16 +1330,19 @@ window.MF_DATA = {"phasefield":{"materials":{"epoxy LY1564/3487 cured":{"referen
       if (m.group !== grp) { grp = m.group; nav.append(h("div", { class: "group" }, grp)); }
       nav.append(h("a", { href: "#" + m.id, "data-id": m.id }, h("span", { class: "n" }, m.n), m.title.split(":")[0], h("span", { class: "sc" }, m.scale)));
     }
-    nav.append(h("div", { class: "group" }, "Reference"), h("a", { href: "#inputs", "data-id": "inputs" }, h("span", { class: "n" }, "§"), "Inputs and sources"));
+    nav.append(h("div", { class: "group" }, "Reference"), h("a", { href: "#example", "data-id": "example" }, h("span", { class: "n" }, "▶"), "Worked example: CF/PEEK tape to 450 °C"),
+      h("a", { href: "#inputs", "data-id": "inputs" }, h("span", { class: "n" }, "§"), "Inputs and sources"));
   }
   function go(id, force) {
     const main = document.getElementById("main"); main.innerHTML = "";
     document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("active", a.dataset.id === id));
+    document.body.classList.toggle("ov", !MODS.find((x) => x.id === id) && id !== "inputs");
     const m = MODS.find((x) => x.id === id);
-    if (m) renderModule(m, main); else (STATIC[id] || STATIC.overview).render(main);
+    if (m) renderModule(m, main); else if (id === "example") STATIC.overview.render(main, false); else (STATIC[id] || STATIC.overview).render(main);
     main.append(h("footer", {}, `MICRO-FRACT ${VERSION} · open source (Apache-2.0): `, ext(REPO, REPO.replace("https://", "")), ` · Cite: H. Yazdani Nezhad et al., “Fibres, not fields, turn microwaves into fracture in polymer composites”. Defaults reproduce the paper; results are deterministic and need no fitting.`,
       h("br"), "Supported by the UK Engineering and Physical Sciences Research Council (EPSRC), grant ", h("a", { href: FUNDING.url, target: "_blank", rel: "noopener" }, FUNDING.ref), "."));
-    if (!force) window.scrollTo(0, 0);
+    if (id === "example") { const w = document.getElementById("worked-example"); if (w) w.scrollIntoView(); }
+    else if (!force) window.scrollTo(0, 0);
   }
   function exportSession() {
     const out = { software: `MICRO-FRACT ${VERSION}`, created: new Date().toISOString(), shared_applied_field_V_per_m: SHARED.E0, modules: {} };

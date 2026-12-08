@@ -11,7 +11,8 @@ Code and data for the article *Fibres, not fields, turn microwaves into fracture
 
 The package is open source at <https://github.com/HamedYazdaniNezhad/microfract>. Download it with
 **Code > Download ZIP** on that page (or `git clone`), and unzip it anywhere. The explorer is also online at
-<https://hamedyazdaninezhad.github.io/microfract/>.
+<https://hamedyazdaninezhad.github.io/microfract/>; it opens with a two-minute explainer video and includes a worked example
+(how fast microwaves can heat a carbon-fibre/PEEK tape to 450 °C), with buttons that open each module already filled in.
 
 ## Three ways to use it
 
