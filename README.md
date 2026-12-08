@@ -7,17 +7,24 @@ verified against an exact solution or published data, and none is fitted to frac
 Code and data for the article *Fibres, not fields, turn microwaves into fracture in polymer composites*
 (H. Yazdani Nezhad et al., submitted).
 
+## Get it
+
+The package is open source at <https://github.com/HamedYazdaniNezhad/microfract>. Download it with
+**Code > Download ZIP** on that page (or `git clone`), and unzip it anywhere. The explorer is also online at
+<https://hamedyazdaninezhad.github.io/microfract/>.
+
 ## Three ways to use it
 
 | You want to | Do this | Needs |
 |---|---|---|
 | Explore the models now | Open `docs/index.html` in any browser (or its published web address) | nothing |
 | Run everything, including the phase-field and boundary-element solvers | Double-click `MICRO-FRACT.bat` (Windows) or `MICRO-FRACT.command` (macOS), or run `./microfract.sh` (Linux) | Python 3.10+, internet on first run |
-| Run without installing Python | Download the `MICRO-FRACT-<system>.zip` executable, unzip anywhere, run `MICRO-FRACT` | nothing |
+| Run without installing Python | Download `MICRO-FRACT-<system>.zip` from the repository's Releases page (once a release is published), unzip anywhere, run `MICRO-FRACT` | nothing |
 | Develop or script | `pip install -e .[test]`, then `microfract` or `import microfract_em` | Python 3.10+ |
 
 The launchers create a private environment in `.venv` inside this folder the first time, then open the explorer.
 Nothing is installed system-wide; delete the folder to remove everything.
+If double-clicking does nothing on macOS or Linux, open a terminal in the folder and type `bash microfract.sh`.
 
 ## The explorer
 
@@ -108,6 +115,11 @@ tier1_md/              LAMMPS templates (GPL-2.0-compatible)
 
 See `CONTRIBUTING.md`. In short: add a test with a known answer for every change, keep the browser port in
 `core.js` in step with the Python function it mirrors, and cite the source of every new input value.
+
+## Funding
+
+This work was supported by the UK Engineering and Physical Sciences Research Council (EPSRC), grant
+[EP/R016828/1](https://gtr.ukri.org/projects?ref=EP%2FR016828%2F1) (STRAINcomp, New Investigator Award).
 
 ## Licences and citation
 

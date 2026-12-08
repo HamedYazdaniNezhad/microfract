@@ -5,6 +5,9 @@
 (function () {
   "use strict";
   const VERSION = "0.4.0";
+  const FUNDING = { ref: "EP/R016828/1", url: "https://gtr.ukri.org/projects?ref=EP%2FR016828%2F1" };
+  const REPO = "https://github.com/HamedYazdaniNezhad/microfract";
+  const ext = (href, text) => h("a", { href, target: "_blank", rel: "noopener" }, text);
   const M = window.MF, DATA = window.MF_DATA || {};
   const { C } = M;
   const SHARED = { E0: M.multimodeCavityField(440) };      // V/m, shared applied field
@@ -623,7 +626,20 @@
             ["(7) field from heating rate", "\\rho c\\,\\dfrac{dT}{dt}=\\omega\\varepsilon_0\\varepsilon''E_{rms}^{2}"],
           ].map(([t, e]) => `<div class="step"><div class="why">${t}</div><div class="eq">${K(e, true)}</div></div>`).join("") }),
           h("div", { class: "note" + (ENGINE ? " engine" : "") }, ENGINE ? "Local Python engine connected: boundary-element and phase-field runs are available in modules 5 and 7."
-            : "This page runs the fast models in your browser. For the boundary-element and phase-field solvers, install the package and run “microfract gui”, which opens this page with the full engine."));
+            : ["This page runs the fast models in your browser. The boundary-element and phase-field solvers run on your own computer: download the open-source package from ",
+               ext(REPO, "GitHub"), " and start it as described under “Open source” below. This page then opens with the full engine."]),
+          h("h2", {}, "Open source"),
+          h("p", {}, "MICRO-FRACT is free and open source. The code, tests and data are at ", ext(REPO, REPO.replace("https://", "")),
+            ". Anyone can download, run, change and share it."),
+          h("ul", { class: "plain" },
+            h("li", {}, h("b", {}, "Download: "), ext(REPO + "/archive/refs/heads/main.zip", "the whole package as a ZIP file"), ", or clone the repository with git."),
+            h("li", {}, h("b", {}, "Run the full models: "), "install Python 3.10 or later, unzip the package and double-click MICRO-FRACT.bat (Windows) or MICRO-FRACT.command (macOS). On macOS or Linux you can also open a terminal in the folder and type “bash microfract.sh”. The first start installs what it needs into the folder; later starts open this page with every solver."),
+            h("li", {}, h("b", {}, "Reproduce the paper: "), "in the unzipped folder, “pip install .” and then “microfract reproduce”."),
+            h("li", {}, h("b", {}, "Licence: "), "Apache-2.0 for the code, which allows use, modification and redistribution, including commercial use, with attribution; CC BY 4.0 for data outputs."),
+            h("li", {}, h("b", {}, "Improve it: "), "report a problem or suggest a change through ", ext(REPO + "/issues", "GitHub Issues"), ", or send a pull request; CONTRIBUTING.md explains how.")),
+          h("h2", {}, "Funding"),
+          h("p", {}, "This work was supported by the UK Engineering and Physical Sciences Research Council (EPSRC), grant ",
+            h("a", { href: FUNDING.url, target: "_blank", rel: "noopener" }, FUNDING.ref), " (STRAINcomp, New Investigator Award)."));
       },
     },
     inputs: {
@@ -703,7 +719,7 @@
   function engineBox(m, eng, st) {
     const box = h("div", { class: "card", style: "margin-top:16px" }), out = h("div", {});
     box.append(h("h3", { style: "margin-top:0" }, eng.label));
-    if (!ENGINE) { box.append(h("div", { class: "note off" }, "Needs the local Python engine: install the package and run “microfract gui” (or the MICRO-FRACT launcher). The page then reconnects automatically.")); return box; }
+    if (!ENGINE) { box.append(h("div", { class: "note off" }, "Needs the local Python engine, which runs on your own computer: download the open-source package from ", ext(REPO, "GitHub"), ", then double-click the MICRO-FRACT launcher or run “microfract gui” (see Overview, “Open source”). The page then reconnects automatically.")); return box; }
     if (eng.form) {
       const pf = { E: 3.2, nu: 0.35, al: 75, gc: 150, tg: 45, k: 0.2, er: 4.25, dT: 50, mode: "fibre", nx: 50 };
       const presets = { "Cured epoxy": { E: 3.2, nu: 0.35, al: 75, gc: 270, tg: 87, k: 0.2, er: 4.25 }, "Part-cured epoxy": { E: 3.2, nu: 0.35, al: 75, gc: 150, tg: 45, k: 0.2, er: 4.25 }, "PEEK 450G": { E: 4.04, nu: 0.34, al: 55, gc: 10000, tg: 143, k: 0.29, er: 3.18 } };
@@ -773,7 +789,8 @@
     document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("active", a.dataset.id === id));
     const m = MODS.find((x) => x.id === id);
     if (m) renderModule(m, main); else (STATIC[id] || STATIC.overview).render(main);
-    main.append(h("footer", {}, `MICRO-FRACT ${VERSION} · Apache-2.0 · Cite: H. Yazdani Nezhad et al., “Fibres, not fields, turn microwaves into fracture in polymer composites”. Defaults reproduce the paper; results are deterministic and need no fitting.`));
+    main.append(h("footer", {}, `MICRO-FRACT ${VERSION} · open source (Apache-2.0): `, ext(REPO, REPO.replace("https://", "")), ` · Cite: H. Yazdani Nezhad et al., “Fibres, not fields, turn microwaves into fracture in polymer composites”. Defaults reproduce the paper; results are deterministic and need no fitting.`,
+      h("br"), "Supported by the UK Engineering and Physical Sciences Research Council (EPSRC), grant ", h("a", { href: FUNDING.url, target: "_blank", rel: "noopener" }, FUNDING.ref), "."));
     if (!force) window.scrollTo(0, 0);
   }
   function exportSession() {
