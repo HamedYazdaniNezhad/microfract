@@ -1,5 +1,12 @@
 # Changelog
 
+## Website, after the 0.6.0 archive (2026-12-31)
+
+The archived version 0.6.0 (doi:10.5281/zenodo.25832654) is unchanged. On the website and in the repository:
+
+- Overview video, second edition (2 min 25 s): the carbon-fibre, fibre-end, summary and closing scenes are revised, and the crack scene is replaced by the held-load heating run of the 22-fibre cell.
+- Cracking page: the strength after load-free heating to 200 °C is stated as computed (a loss below 1 %).
+
 ## 0.6.0 (2026-12-31)
 
 - Overview: the fibre-resin cracking study now follows the video as a worked research section, with key numbers, a temperature slider over the computed interface damage, and a list of what has and has not been checked.
