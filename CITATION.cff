@@ -1,12 +1,16 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite the article and the software."
 title: "MICRO-FRACT: deterministic field-to-fracture models for microwave processing of polymer composites"
-version: "0.5.0"
-date-released: 2026-12-23
+version: "0.6.0"
+doi: 10.5281/zenodo.25832654
+date-released: 2026-12-31
 authors:
   - family-names: "Yazdani Nezhad"
     given-names: "Hamed"
     affiliation: "University of Leeds"
     orcid: "https://orcid.org/0000-0003-0832-3579"
 license: Apache-2.0
+repository-code: "https://github.com/HamedYazdaniNezhad/microfract"
+url: "https://hamedyazdaninezhad.github.io/microfract/"
+type: software
 keywords: [microwave, composites, carbon fibre, phase-field fracture, boundary element, dielectric heating]

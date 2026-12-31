@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 (2026-12-31)
+
+- Overview: the fibre-resin cracking study now follows the video as a worked research section, with key numbers, a temperature slider over the computed interface damage, and a list of what has and has not been checked.
+- Cracking page: comparison with published strength data after oven irradiation (not reproduced), fuller captions and references.
+- How to cite: citation text, BibTeX and DOI on the overview, the cracking page, the header and the footer; `tools/set_doi.py` writes a DOI everywhere.
+- Equation list on the overview is collapsed by default.
+
 ## 0.5.0 (2026-12-23)
 
 - New `mwfrac/`: current and temperature along fibres, and fibre-resin debonding with a sharp cohesive crack.

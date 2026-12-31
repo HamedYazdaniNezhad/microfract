@@ -1,4 +1,6 @@
-# MICRO-FRACT 0.4: microwave field-to-fracture models for polymer composites
+# MICRO-FRACT: microwave field-to-fracture models for polymer composites
+
+<!-- doi-start -->[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25832654.svg)](https://doi.org/10.5281/zenodo.25832654)<!-- doi-end -->
 
 Deterministic models that follow a 0.9–18 GHz microwave field from the source, through polymer molecules,
 ferroelectric particles, carbon fibres and their interfaces, to crack growth and laminate heating. Every model is
@@ -11,8 +13,9 @@ Code and data for the article *Fibres, not fields, turn microwaves into fracture
 
 The package is open source at <https://github.com/HamedYazdaniNezhad/microfract>. Download it with
 **Code > Download ZIP** on that page (or `git clone`), and unzip it anywhere. The explorer is also online at
-<https://hamedyazdaninezhad.github.io/microfract/>; it opens with a two-minute explainer video and includes a worked example
-(how fast microwaves can heat a carbon-fibre/PEEK tape to 450 °C), with buttons that open each module already filled in.
+<https://hamedyazdaninezhad.github.io/microfract/>; it opens with a two-minute explainer video, a worked research study (where and when a microwave-heated carbon fibre cracks
+its resin) and a worked example (how fast microwaves can heat a carbon-fibre/PEEK tape to 450 °C), with buttons that open
+each module already filled in.
 
 ## Three ways to use it
 
@@ -29,7 +32,9 @@ If double-clicking does nothing on macOS or Linux, open a terminal in the folder
 
 ## Fibre-resin cracking model
 
-`mwfrac/` computes heating along carbon fibres and the debonding it causes in epoxy (see `mwfrac/README.md`). Its results are on the explorer page *Fibre-resin cracking*.
+`mwfrac/` computes the heating along carbon fibres in a microwave field and the debonding it causes in epoxy under load
+(see `mwfrac/README.md`). Its results, checks and limits are on the explorer page *Worked research: fibre-resin cracking*.
+The heating part is compared with published dielectric data; the predicted debonding has not yet been measured.
 
 ## The explorer
 
@@ -126,7 +131,19 @@ See `CONTRIBUTING.md`. In short: add a test with a known answer for every change
 This work was supported by the UK Engineering and Physical Sciences Research Council (EPSRC), grant
 [EP/R016828/1](https://gtr.ukri.org/projects?ref=EP%2FR016828%2F1) (STRAINcomp, New Investigator Award).
 
-## Licences and citation
+## How to cite
+
+Please cite the software for the models, the code and the explorer, and the article for the published results.
+
+**Software:** Yazdani Nezhad, H. (2026). MICRO-FRACT: deterministic field-to-fracture models for microwave processing of
+polymer composites (version 0.6.0) [Software]. <!-- cite-url-start -->Zenodo. https://doi.org/10.5281/zenodo.25832654<!-- cite-url-end -->
+
+**Article:** Yazdani Nezhad, H. et al. Fibres, not fields, turn microwaves into fracture in polymer composites.
+Manuscript under review (2026).
+
+`CITATION.cff` holds the same information in machine-readable form; GitHub shows it under **Cite this repository**.
+
+## Licences
 
 Python and JavaScript code Apache-2.0 (`LICENSE`); KaTeX (bundled in `microfract/webapp/vendor/katex`) MIT;
-LAMMPS templates in `tier1_md/` GPL-2.0-compatible; data outputs CC BY 4.0. Cite with `CITATION.cff`.
+LAMMPS templates in `tier1_md/` GPL-2.0-compatible; data outputs CC BY 4.0.

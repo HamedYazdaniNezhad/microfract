@@ -4,9 +4,12 @@
  */
 (function () {
   "use strict";
-  const VERSION = "0.5.0";
+  const VERSION = "0.6.0";
   const FUNDING = { ref: "EP/R016828/1", url: "https://gtr.ukri.org/projects?ref=EP%2FR016828%2F1" };
   const REPO = "https://github.com/HamedYazdaniNezhad/microfract";
+  const DOI = "10.5281/zenodo.25832654";                                             // Zenodo DOI of this release, for example "10.5281/zenodo.1234567"
+  const RELEASED = "2026";
+  const TITLE = "MICRO-FRACT: deterministic field-to-fracture models for microwave processing of polymer composites";
   const ext = (href, text) => h("a", { href, target: "_blank", rel: "noopener" }, text);
   const SITE = "https://hamedyazdaninezhad.github.io/microfract/";
   const VIDEO = { file: "media/fibres-not-fields.mp4", poster: "media/poster.jpg", mb: 14 };
@@ -614,8 +617,89 @@
   // ------------------------------------------------------------------ overview: video and worked example
   function openWith(id, vals, run) {          // open a module with given inputs (and run it)
     const m = MODS.find((x) => x.id === id);
-    STATE[id] = { v: Object.assign(defaults(m), vals), autorun: !!run };
+    STATE[id] = { v: Object.assign(defaults(m), vals), autorun: !!run, sharedSeen: SHARED.E0 };   // keep a field given in vals
     if (location.hash === "#" + id) go(id); else location.hash = id;
+  }
+  // ------------------------------------------------------------------ citation
+  const doiUrl = () => (DOI ? "https://doi.org/" + DOI : REPO);
+  const CITE = {
+    software: () => `Yazdani Nezhad, H. (${RELEASED}). ${TITLE} (version ${VERSION}) [Software]. ${DOI ? "Zenodo. " : ""}${doiUrl()}`,
+    article: () => "Yazdani Nezhad, H. et al. Fibres, not fields, turn microwaves into fracture in polymer composites. Manuscript under review (2026).",
+    bibtex: () => ["@software{microfract,", "  author    = {Yazdani Nezhad, Hamed},", `  title     = {${TITLE}},`, `  year      = {${RELEASED}},`, `  version   = {${VERSION}},`,
+      ...(DOI ? ["  publisher = {Zenodo},", `  doi       = {${DOI}},`] : []), `  url       = {${doiUrl()}}`, "}"].join("\n"),
+  };
+  function copyBtn(text, label = "Copy") {
+    const b = h("button", { class: "b", onclick: async () => {
+      try { await navigator.clipboard.writeText(text()); b.textContent = "Copied"; setTimeout(() => { b.textContent = label; }, 1500); } catch (e) { copyDialog("citation.txt", text()); } } }, label);
+    return b;
+  }
+  function citeBlock(id) {
+    const item = (kicker, text) => h("div", { class: "citeitem" }, h("div", { class: "k" }, kicker), h("div", { class: "citetext" }, text()), h("div", { class: "btnrow" }, copyBtn(text)));
+    return h("section", { id, class: "cite" },
+      h("h2", {}, "How to cite"),
+      h("p", {}, "Please cite the software for the models, the code and this page, and the article for the published results.",
+        DOI ? ` The DOI is permanent and points to the archived copy of version ${VERSION}.` : null),
+      DOI ? h("p", {}, h("a", { class: "doi", href: doiUrl(), target: "_blank", rel: "noopener" }, h("span", {}, "DOI"), DOI)) : null,
+      item("Software", CITE.software), item("Article", CITE.article),
+      h("details", { class: "steps-box" }, h("summary", {}, "BibTeX entry for the software"), h("pre", { class: "bib" }, CITE.bibtex()), h("div", { class: "btnrow" }, copyBtn(CITE.bibtex))));
+  }
+  // ------------------------------------------------------------------ worked research: fibre-resin cracking
+  function crackTiles() {
+    return h("div", { class: "results rh-tiles" }, [
+      ["65 K / 8 K", "Temperature rise at mid-length and at the end of one 3 mm fibre (2.45 GHz, 11 kV/m)"],
+      ["10.7 kV/m", "Field that brings the mid-length interface of a 3 mm fibre to the glass transition; 81 kV/m at 1 mm, 2.8 kV/m at 10 mm"],
+      ["86–88 °C", "The interface across the fibres gives way under a held 27 MPa, half the strength at 25 °C"],
+      ["−42 %, then × 9", "Resin strain energy first falls as the resin softens, then rises as the interface opens"],
+    ].map(([v, k], i) => h("div", { class: "res" + (i === 2 ? " hl" : "") }, h("div", { class: "v" }, v), h("div", { class: "k" }, k))));
+  }
+  function crackScrubber() {
+    const C = window.CRACKING || {}, F = C.frames || [], meta = C.meta || [];
+    if (!F.length) return h("div", {});
+    let i = Math.max(0, meta.findIndex((m) => m.T === 88)), timer = null;
+    const pct = (x) => (x * 100).toFixed(0) + " %", LABEL = "▶ Play 25 → 100 °C";
+    const img = h("img", { class: "scr-img", alt: "Resin strain-energy density and interface state in a fibre cross-section and at a fibre end, at the temperature set by the slider" });
+    const Tlab = h("span", { class: "scr-T" }), slider = h("input", { type: "range", min: 0, max: F.length - 1, step: 1, "aria-label": "Temperature step" });
+    const out = { rve: h("span", {}), end: h("span", {}) };
+    const show = (k) => {
+      i = k; img.src = F[k]; slider.value = k; const m = meta[k]; Tlab.textContent = m.T + " °C";
+      for (const key of ["rve", "end"]) out[key].textContent = `${pct(m[key].soft)} past peak strength · ${pct(m[key].open)} open · resin strain energy × ${m[key].energy >= 10 ? m[key].energy.toFixed(0) : m[key].energy.toFixed(2)}`;
+    };
+    const stop = () => { if (timer) { clearInterval(timer); timer = null; play.textContent = LABEL; } };
+    const play = h("button", { class: "b primary", onclick: () => {
+      if (timer) return stop();
+      show(0); play.textContent = "■ Stop";
+      timer = setInterval(() => { if (!img.isConnected || i >= F.length - 1) return stop(); show(i + 1); }, 450); } }, LABEL);
+    slider.addEventListener("input", () => { stop(); show(+slider.value); });
+    show(i);
+    return h("figure", { class: "card scr" }, img,
+      h("div", { class: "scr-ctl" }, play, h("label", { class: "scr-sl" }, h("span", {}, "Temperature"), slider), Tlab),
+      h("div", { class: "scr-read" }, h("div", {}, h("b", {}, "Across the fibres: "), out.rve), h("div", {}, h("b", {}, "Fibre end: "), out.end)),
+      h("figcaption", { class: "note" }, "Drag the slider or press Play. The stress is held while the temperature rises. Colour: elastic strain-energy density in the resin. ",
+        h("span", { class: "key kw" }), " interface past its peak strength; ", h("span", { class: "key kr" }), " interface fully open; grey: fibres. The resin is elastic and each cell is at one temperature."));
+  }
+  function crackChecks() {
+    const row = (cls, tag, text) => h("li", {}, h("span", { class: "chip " + cls }, tag), h("span", {}, text));
+    return h("ul", { class: "checks" },
+      row("ok", "Verified", "Fibre current against boundary elements (within 1 % from length/diameter 100), power balance (0.04 %), and peak stress within 1 % between meshes and 6 % between fibre arrangements."),
+      row("ok", "Compared", "Loss-tangent peaks of short fibres against measurement (Breiss 2020): 17.9 against 15 GHz at 3 mm and 8.0 against 8 GHz at 6 mm, with one fibre conductivity fitted to the 6 mm peak."),
+      row("no", "Not reproduced", "The 12 mm loss-tangent peak, and the strength lost by laminates after oven irradiation (Nguyen 2012): the model has no resin decomposition, arcing or delamination."),
+      row("open", "Not yet measured", "Debonding under a held load in a microwave field. This is the experiment the model calls for."));
+  }
+  function researchHighlight() {
+    const stepc = (n, title, text, extra) => h("div", { class: "rh-step" }, h("h3", {}, h("span", { class: "wxn" }, n), title), h("p", {}, text), extra || null);
+    return h("section", { id: "research", class: "wx rh" },
+      h("div", { class: "kicker" }, "Worked research"),
+      h("h2", {}, "Where and when a microwave-heated carbon fibre cracks its resin"),
+      h("p", {}, "A study built on the models of this page. It follows one question from the applied field to an open crack between fibre and epoxy, and states what has been checked and what has not."),
+      crackTiles(), crackScrubber(),
+      h("div", { class: "rh-steps" },
+        stepc(1, "The field heats the fibre, unevenly", "The induced current is largest at mid-length and zero at the ends. A 3 mm fibre is 65 K warmer at mid-length and 8 K at its ends. A fibre shorter than about 0.1 mm does not heat measurably. The fast line model of module 4 gives one value for the same fibre, 45 K.",
+          h("div", { class: "btnrow" }, h("button", { class: "b", onclick: () => openWith("fibre", { l: 1.5, E0: 11 }) }, "Open module 4 with this fibre"))),
+        stepc(2, "The resin softens at the interface", "At its glass transition (87 °C here) the epoxy in the model falls from 3 GPa to 30 MPa, and the strength and toughness of the fibre–resin interface fall with it."),
+        stepc(3, "A sharp crack opens under load", "A cohesive crack follows the interface. Under a held load it opens within a few kelvin of the glass transition. The model therefore predicts opening at mid-length, where the fibre is hottest, before the ends.")),
+      h("h3", {}, "What has been checked"), crackChecks(),
+      h("div", { class: "btnrow" }, h("a", { class: "b primary", href: "#cracking" }, "Full results, figures and limits"),
+        h("a", { class: "b", href: (window.CRACKING || {}).zip, download: "mwfrac.zip" }, "Download the code (zip)"), h("a", { class: "b", href: "#cite" }, "How to cite")));
   }
   function heroVideo(allowAuto) {
     const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -624,6 +708,7 @@
       poster: (location.hostname.endsWith("github.io") ? "" : SITE) + VIDEO.poster, "aria-label": "Fibres, not fields: animated explainer of the paper, no sound" },
       h("source", { src: VIDEO.file, type: "video/mp4" }), h("source", { src: SITE + VIDEO.file, type: "video/mp4" }));
     v.muted = true;
+    v.lastChild.addEventListener("error", () => v.replaceWith(h("div", { class: "note" }, "The explainer video plays on the public site: ", ext(SITE, SITE.replace("https://", "")), ".")));
     if (auto) { INTRO_PLAYED = true; v.setAttribute("autoplay", ""); v.autoplay = true; }
     return h("figure", { class: "hero" }, v,
       h("figcaption", {}, h("b", {}, "Fibres, not fields"), ": the paper in about two minutes, from a 12 cm wave down to 0.1 nm bonds and back up to the laminate. No sound. ",
@@ -636,7 +721,7 @@
     const btn = (label, fn) => h("button", { class: "b primary", onclick: fn }, label);
     const stepHead = (n, title) => h("h3", {}, h("span", { class: "wxn" }, n), title);
     box.append(
-      h("h2", {}, "Worked example: heating a carbon-fibre/PEEK tape to 450 °C"),
+      h("div", { class: "kicker" }, "Worked example"), h("h2", {}, "Heating a carbon-fibre/PEEK tape to 450 °C"),
       h("p", {}, "A unidirectional tape, 60% carbon fibre by volume in PEEK, 0.25 mm thick and 20 mm wide and not yet consolidated, must reach 450 °C before it can be processed. How long do microwaves take, and what settings bring it there in a fraction of a second? Five steps answer it. Each button opens a module with these values already entered."),
       h("table", { class: "t wxt" }, h("tr", {}, ["Input", "Value", "Basis"].map((x) => h("th", {}, x))),
         [["Fibre volume fraction", "0.60", "given"],
@@ -728,12 +813,14 @@
         main.append(h("h1", {}, "MICRO-FRACT Explorer"),
           h("p", { class: "lead" }, "Deterministic models that follow a microwave field from the source, through molecules, particles, carbon fibres and their interfaces, to crack growth and to laminate heating. Every module shows its inputs, results, plots and each equation with your numbers substituted. Defaults reproduce the paper."),
           heroVideo(allowAuto),
-          h("div", { class: "btnrow startrow" }, h("a", { class: "b primary", href: "#example" }, "Worked example: heat a carbon-fibre/PEEK tape to 450 °C"),
-            h("a", { class: "b", href: REPO, target: "_blank", rel: "noopener" }, "Source code")),
-          h("h2", {}, "The ten modules"),
+          h("div", { class: "btnrow startrow" }, h("a", { class: "b primary", href: "#research" }, "Worked research: where a heated fibre cracks its resin"),
+            h("a", { class: "b", href: "#example" }, "Worked example: heat a carbon-fibre/PEEK tape to 450 °C"),
+            h("a", { class: "b", href: REPO, target: "_blank", rel: "noopener" }, "Source code"), h("a", { class: "b", href: "#cite" }, "How to cite")),
+          researchHighlight(),
+          h("h2", { class: "gap" }, "The ten modules"),
           h("div", { class: "flow" }, MODS.map((m) => h("a", { href: "#" + m.id }, h("i", {}, `${m.n} · ${m.scale}`), h("b", {}, m.title), h("span", {}, m.lead.split(". ")[0] + ".")))),
           workedExample(),
-          h("h2", {}, "Closed forms of the paper"),
+          h("details", { class: "steps-box closed-forms" }, h("summary", {}, "Closed forms of the paper (seven equations)"),
           h("div", { class: "card", html: [
             ["(1) charging length", "l_d \\approx a\\sqrt{\\dfrac{\\Lambda\\,\\sigma_f}{\\omega\\,\\varepsilon_0\\,\\varepsilon'}}"],
             ["(2) Joule–dielectric crossover", "l^{*}=a\\left[\\dfrac{15\\,\\Lambda^{2}\\,\\sigma_f\\,\\varepsilon''}{8\\,\\omega\\,\\varepsilon_0\\,\\varepsilon'^{2}}\\right]^{1/4}"],
@@ -742,7 +829,7 @@
             ["(5) line model", "Z=\\dfrac{1}{\\sigma_f\\pi a^{2}}+j\\omega\\dfrac{\\mu_0\\Lambda}{2\\pi},\\ Y=j\\omega\\dfrac{2\\pi\\varepsilon_0\\varepsilon^{*}}{\\Lambda},\\ \\gamma=\\sqrt{ZY},\\ F=\\dfrac{\\tanh\\gamma l}{\\gamma l}"],
             ["(6) grating conversion", "\\Delta T=\\dfrac{\\Delta\\lambda_T/\\lambda_T}{\\alpha_\\delta},\\ \\varepsilon=\\dfrac{\\Delta\\lambda_S/\\lambda_S-\\alpha_\\delta\\Delta T}{k}"],
             ["(7) field from heating rate", "\\rho c\\,\\dfrac{dT}{dt}=\\omega\\varepsilon_0\\varepsilon''E_{rms}^{2}"],
-          ].map(([t, e]) => `<div class="step"><div class="why">${t}</div><div class="eq">${K(e, true)}</div></div>`).join("") }),
+          ].map(([t, e]) => `<div class="step"><div class="why">${t}</div><div class="eq">${K(e, true)}</div></div>`).join("") })),
           h("div", { class: "note" + (ENGINE ? " engine" : "") }, ENGINE ? "Local Python engine connected: boundary-element and phase-field runs are available in modules 5 and 7."
             : ["This page runs the fast models in your browser. The boundary-element and phase-field solvers run on your own computer: download the open-source package from ",
                ext(REPO, "GitHub"), " and start it as described under “Open source” below. This page then opens with the full engine."]),
@@ -755,6 +842,7 @@
             h("li", {}, h("b", {}, "Reproduce the paper: "), "in the unzipped folder, “pip install .” and then “microfract reproduce”."),
             h("li", {}, h("b", {}, "Licence: "), "Apache-2.0 for the code, which allows use, modification and redistribution, including commercial use, with attribution; CC BY 4.0 for data outputs."),
             h("li", {}, h("b", {}, "Improve it: "), "report a problem or suggest a change through ", ext(REPO + "/issues", "GitHub Issues"), ", or send a pull request; CONTRIBUTING.md explains how.")),
+          citeBlock("cite"),
           h("h2", {}, "Funding"),
           h("p", {}, "This work was supported by the UK Engineering and Physical Sciences Research Council (EPSRC), grant ",
             h("a", { href: FUNDING.url, target: "_blank", rel: "noopener" }, FUNDING.ref), " (STRAINcomp, New Investigator Award)."));
@@ -763,26 +851,36 @@
     cracking: {
       title: "Fibre–resin cracking", render(main) {
         const C = window.CRACKING || {}, P = (t) => h("p", {}, t);
-        const fig = (src, cap) => h("figure", { class: "card", style: "margin:16px 0" }, h("img", { src, alt: cap, style: "width:100%;height:auto;background:#fff" }), h("figcaption", { class: "note" }, cap));
-        const table = (head, rows) => h("table", { class: "t" }, h("tr", {}, head.map((c) => h("th", {}, c))), rows.map((r) => h("tr", {}, r.map((c) => h("td", {}, c)))));
-        main.append(h("h1", {}, "Fibre–resin cracking: open numerical model and results"),
-          h("p", { class: "lead" }, "Computes the current and temperature along carbon fibres in a microwave field, then follows a sharp cohesive crack between fibre and epoxy while the resin softens. Open-source Python (NumPy, SciPy), with a COMSOL model file that has not yet been run."),
-          h("div", { class: "btnrow" }, h("a", { class: "b primary", href: C.zip, download: "mwfrac.zip" }, "Download code and results (zip)"), h("a", { class: "b", href: REPO + "/tree/main/mwfrac", target: "_blank", rel: "noopener" }, "Code in the repository")),
+        const fig = (src, cap) => h("figure", { class: "card", style: "margin:16px 0;max-width:1000px" }, h("img", { src, alt: cap, style: "width:100%;height:auto;background:#fff" }), h("figcaption", { class: "note" }, cap));
+        const table = (head, rows) => h("table", { class: "t", style: "max-width:1000px" }, h("tr", {}, head.map((c) => h("th", {}, c))), rows.map((r) => h("tr", {}, r.map((c) => h("td", {}, c)))));
+        const ref = (text, doi) => h("li", {}, text + " ", ext("https://doi.org/" + doi, "doi:" + doi));
+        main.append(h("div", { class: "kicker" }, "Worked research"),
+          h("h1", {}, "Where and when a microwave-heated carbon fibre cracks its resin"),
+          h("p", { class: "lead" }, "An open numerical model computes the current and temperature along carbon fibres in a microwave field, then follows a sharp cohesive crack between fibre and epoxy while the resin softens. The code is plain Python (NumPy, SciPy). A COMSOL model file is included and has not yet been run."),
+          h("div", { class: "btnrow" }, h("a", { class: "b primary", href: C.zip, download: "mwfrac.zip" }, "Download code and results (zip)"), h("a", { class: "b", href: REPO + "/tree/main/mwfrac", target: "_blank", rel: "noopener" }, "Code in the repository"),
+            h("a", { class: "b", href: "#cite" }, "How to cite")),
+          crackTiles(),
           h("h2", {}, "1. Heating is not uniform along a fibre"),
-          P("For one 3 mm fibre at 2.45 GHz (σ = 6.3 × 10⁴ S/m, 11 kV/m) the steady temperature rise is 65 K at mid-length and 8 K at the end. An 80 µm fibre barely heats at all (below 0.002 K even at 45 kV/m)."),
-          fig(C.fig1, "Heating along fibres and comparison with published dielectric data."),
-          h("h2", {}, "2. Debonding and resin strain energy"),
-          fig(C.fig2, "Evolution of interface damage and resin strain-energy density under a held load as the temperature rises."),
-          fig(C.fig3, "Temperature at which a loaded interface gives way."),
-          table(["Cross-section, 25 to 100 °C", "25 °C", "60 °C", "75 °C", "87 °C", "100 °C"], [["Peak transverse stress (MPa)", "54.2", "52.4", "48.0", "28.1", "7.3"], ["Stress at first interface damage (MPa)", "35.2", "28.4", "20.9", "8.2", "0.35"]]),
-          fig(C.fig4, "Stress–strain response of the cells at fixed temperatures."),
-          h("h2", {}, "Verification and validation"),
+          P("For one 3 mm fibre at 2.45 GHz (conductivity 6.3 × 10⁴ S/m, applied field 11 kV/m) the steady temperature rise is 65 K at mid-length and 8 K at the end. The field that gives a 62 K rise at mid-length falls with fibre length: 81 kV/m at 1 mm, 10.7 kV/m at 3 mm, 3.8 kV/m at 6 mm and 2.8 kV/m at 10 mm. An 80 µm fibre barely heats (below 0.002 K at 45 kV/m)."),
+          fig(C.fig1, "a, Loss tangent of dilute fibre mixtures against frequency: model (lines) and measured peaks (dots, Breiss 2020). One fibre conductivity (2.19 × 10⁴ S/m) was fitted to the 6 mm peak and used for all three lengths. b, Temperature rise along one 3 mm fibre in epoxy at 11 kV/m, at steady state and after 1 s."),
+          h("h2", {}, "2. Debonding and resin strain energy under a held load"),
+          P("Two cells are loaded and then heated: a cross-section of 22 fibres (fibre volume fraction 0.53) pulled across the fibres, and one fibre end pulled along the fibre. Across the fibres the first point of the interface passes its peak strength at 53 °C, half of it has done so at 86 °C, and the interface opens between 86 and 88 °C. With an interface that does not soften, opening is delayed to 99 °C."),
+          crackScrubber(),
+          fig(C.fig3, "Held-load runs against temperature, with an interface that softens with the resin (solid) or stays constant (dashed). a, Fraction of the interface past its peak strength. b, Fraction fully open. c, Resin strain energy relative to 25 °C."),
+          table(["Cross-section, no pre-load", "25 °C", "60 °C", "75 °C", "87 °C", "100 °C"], [["Peak transverse stress (MPa)", "54.2", "52.4", "48.0", "28.1", "7.3"], ["Stress at first interface damage (MPa)", "35.2", "28.4", "20.9", "8.2", "0.35"]]),
+          fig(C.fig4, "Stress against strain across the fibres at fixed temperatures. a, Interface softens with the resin. b, Interface constant."),
+          h("h2", {}, "3. Verification and validation"),
+          crackChecks(),
           table(["Check", "Result"], [["Fibre current against boundary elements", "4.7 % at length/diameter 11; below 1 % from 100"], ["Power balance", "0.04 %"], ["Cell stiffness, uniform material", "2.99 against 3.00 GPa"],
-            ["Resonance of short fibres, published data (Breiss 2020)", "3 mm: 17.9 against 15 GHz; 12 mm not reproduced"], ["Residual flexural strength after oven irradiation (Nguyen 2012)", "Not reproduced: the model predicts no loss after load-free heating to 200 °C; the measurements lost 76–94 %"]]),
+            ["Loss-tangent peak of short fibres (Breiss 2020): model against measured", "3 mm: 17.9 against 15 GHz; 6 mm: 8.0 against 8 GHz; 12 mm: 3.8 against 2 GHz"],
+            ["Strength after oven irradiation (Nguyen 2012)", "Not reproduced: the model predicts no loss after load-free heating to 200 °C; the measurements lost 76–94 %"]]),
+          fig(C.fig5, "Strength after exposure divided by the unexposed strength. Measured: carbon-fibre laminates irradiated at 400 W, read from the figures of Nguyen 2012. Model: cells heated without load, cooled, then loaded. a, Against the temperature at the sample centre. b, Against irradiation time."),
           h("h2", {}, "Limits"),
           P("Elastic resin (no matrix cracking, plasticity, decomposition or arcing), uniform temperature within a cell, assumed interface toughness (10 J/m²), cure temperature (80 °C) and glass transition. No measurement yet validates the predicted debonding under microwaves, and the model does not reproduce the strength loss measured after oven irradiation of laminates."),
-          h("h2", {}, "How to cite"),
-          P("H. Yazdani Nezhad, MICRO-FRACT: deterministic field-to-fracture models for microwave processing of polymer composites, version 0.5.0, 2026, Apache-2.0, " + REPO + "."));
+          h("h2", {}, "References"),
+          h("ul", { class: "plain" }, ref("Breiss, H. et al. Micromachines 11, 1081 (2020).", "10.3390/mi11121081"),
+            ref("Nguyen, D. K. et al. Relationship of mechanical properties and temperature of carbon fiber-reinforced plastics under microwave irradiation. Clean Technologies and Environmental Policy (2012).", "10.1007/s10098-012-0470-9")),
+          citeBlock());
       },
     },
     inputs: {
@@ -920,25 +1018,29 @@
   // ------------------------------------------------------------------ navigation
   function buildNav() {
     const nav = document.getElementById("nav"); nav.innerHTML = "";
-    nav.append(h("a", { href: "#overview", "data-id": "overview" }, h("span", { class: "n" }, "◆"), "Overview"));
+    nav.append(h("a", { href: "#overview", "data-id": "overview" }, h("span", { class: "n" }, "◆"), "Overview"),
+      h("div", { class: "group" }, "Research and examples"),
+      h("a", { href: "#cracking", "data-id": "cracking" }, h("span", { class: "n" }, "✱"), "Worked research: fibre–resin cracking"),
+      h("a", { href: "#example", "data-id": "example" }, h("span", { class: "n" }, "▶"), "Worked example: CF/PEEK tape to 450 °C"));
     let grp = "";
     for (const m of MODS) {
       if (m.group !== grp) { grp = m.group; nav.append(h("div", { class: "group" }, grp)); }
       nav.append(h("a", { href: "#" + m.id, "data-id": m.id }, h("span", { class: "n" }, m.n), m.title.split(":")[0], h("span", { class: "sc" }, m.scale)));
     }
-    nav.append(h("div", { class: "group" }, "Reference"), h("a", { href: "#example", "data-id": "example" }, h("span", { class: "n" }, "▶"), "Worked example: CF/PEEK tape to 450 °C"),
-      h("a", { href: "#cracking", "data-id": "cracking" }, h("span", { class: "n" }, "✱"), "Fibre–resin cracking: code and results"),
-      h("a", { href: "#inputs", "data-id": "inputs" }, h("span", { class: "n" }, "§"), "Inputs and sources"));
+    nav.append(h("div", { class: "group" }, "Reference"), h("a", { href: "#inputs", "data-id": "inputs" }, h("span", { class: "n" }, "§"), "Inputs and sources"),
+      h("a", { href: "#cite", "data-id": "cite" }, h("span", { class: "n" }, "❝"), "How to cite"));
   }
+  const ANCHOR = { example: "worked-example", research: "research", cite: "cite" };   // sections of the overview
   function go(id, force) {
     const main = document.getElementById("main"); main.innerHTML = "";
     document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("active", a.dataset.id === id));
     document.body.classList.toggle("ov", !MODS.find((x) => x.id === id) && id !== "inputs" && id !== "cracking");
     const m = MODS.find((x) => x.id === id);
-    if (m) renderModule(m, main); else if (id === "example") STATIC.overview.render(main, false); else (STATIC[id] || STATIC.overview).render(main);
-    main.append(h("footer", {}, `MICRO-FRACT ${VERSION} · open source (Apache-2.0): `, ext(REPO, REPO.replace("https://", "")), ` · Cite: H. Yazdani Nezhad et al., “Fibres, not fields, turn microwaves into fracture in polymer composites”. Defaults reproduce the paper; results are deterministic and need no fitting.`,
+    if (m) renderModule(m, main); else if (ANCHOR[id]) STATIC.overview.render(main, false); else (STATIC[id] || STATIC.overview).render(main);
+    main.append(h("footer", {}, `MICRO-FRACT ${VERSION} · open source (Apache-2.0): `, ext(REPO, REPO.replace("https://", "")), DOI ? [" · ", ext(doiUrl(), "doi:" + DOI)] : null,
+      " · ", h("a", { href: "#cite" }, "How to cite"), ". Defaults reproduce the paper; the models are deterministic.",
       h("br"), "Supported by the UK Engineering and Physical Sciences Research Council (EPSRC), grant ", h("a", { href: FUNDING.url, target: "_blank", rel: "noopener" }, FUNDING.ref), "."));
-    if (id === "example") { const w = document.getElementById("worked-example"); if (w) w.scrollIntoView(); }
+    if (ANCHOR[id]) { const w = document.getElementById(ANCHOR[id]); if (w) w.scrollIntoView(); }
     else if (!force) window.scrollTo(0, 0);
   }
   function exportSession() {

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "microfract"
-version = "0.5.0"
+version = "0.6.0"
 description = "MICRO-FRACT: deterministic models of microwave field, heating and fracture in polymer composites, with an interactive explorer"
 readme = "README.md"
 license = {text = "Apache-2.0"}

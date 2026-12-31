@@ -110,3 +110,44 @@ table.wxt td:last-child { color: var(--muted); font-size: 13px; }
 .wx .eq, .wx .steps .eq { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
 .wx table.t { display: block; overflow-x: auto; max-width: 100%; }
 @media (max-width: 1000px) { body.ov main { order: -1; } body.ov nav.side { border-top: 1px solid var(--line); } }
+
+/* worked research, citation */
+.kicker { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-weight: 700; margin-top: 16px; }
+.kicker + h1, .kicker + h2 { margin-top: 2px; }
+section.wx, section.cite { scroll-margin-top: 70px; }
+h2.gap { margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--line); }
+.rh-tiles { margin: 14px 0; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); max-width: 1000px; }
+.rh-tiles .res .v { font: 700 22px/1.25 var(--sans); color: var(--accent); letter-spacing: -0.01em; }
+.rh-tiles .res .k { margin-top: 4px; line-height: 1.4; }
+figure.scr { margin: 16px 0; max-width: 1000px; }
+.scr-img { width: 100%; height: auto; display: block; background: #fff; border-radius: 6px; aspect-ratio: 757 / 403; }
+.scr-ctl { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 10px; }
+.scr-sl { flex: 1 1 260px; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+.scr-sl input { flex: 1; accent-color: var(--heat); }
+.scr-T { font: 700 21px var(--sans); font-variant-numeric: tabular-nums; color: var(--heat); min-width: 84px; text-align: right; }
+.scr-read { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 4px 20px; font-size: 13.5px; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.key { display: inline-block; width: 18px; height: 0; border-top: 3px solid; vertical-align: middle; margin: 0 2px; }
+.key.kw { border-color: #fff; box-shadow: 0 0 0 1px #9aa3b0; }
+.key.kr { border-color: #e31a1c; }
+.rh-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px; margin: 8px 0 4px; max-width: 1000px; }
+.rh-step { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 4px 14px 12px; }
+section.wx .rh-step h3 { margin: 12px 0 6px; font-size: 15px; }
+.rh-step p { margin: 0; font-size: 13.5px; color: var(--muted); }
+ul.checks { list-style: none; padding: 0; margin: 8px 0 14px; display: grid; gap: 8px; max-width: 1000px; }
+ul.checks li { display: grid; grid-template-columns: 128px 1fr; gap: 12px; align-items: baseline; font-size: 14px; }
+.chip { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 2px 10px; text-align: center; white-space: nowrap; }
+.chip.ok { background: #e7f6ec; color: #15803d; }
+.chip.no { background: #fdecea; color: #b42318; }
+.chip.open { background: #fff4e0; color: #b45309; }
+.citeitem { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; padding: 10px 14px 12px; margin: 10px 0; max-width: 1000px; }
+.citeitem .k { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.citetext { font-size: 14.5px; margin-top: 4px; overflow-wrap: anywhere; }
+a.doi { display: inline-flex; align-items: center; gap: 8px; padding-right: 9px; text-decoration: none; font: 600 13px var(--mono); border-radius: 5px; overflow: hidden; border: 1px solid #0f1e33; color: #0f1e33; background: #fff; }
+a.doi span { background: #0f1e33; color: #fff; padding: 3px 8px; }
+pre.bib { font: 12.5px/1.5 var(--mono); background: var(--soft); border-radius: 8px; padding: 10px 12px; overflow-x: auto; max-width: 1000px; }
+nav.side a .sc { flex: none; overflow: hidden; text-overflow: ellipsis; max-width: 92px; }
+@media (max-width: 600px) { ul.checks li { grid-template-columns: 1fr; gap: 2px; } }
+details.closed-forms { margin: 26px 0 10px; }
+details.closed-forms > summary { font-size: 16px; font-weight: 600; cursor: pointer; }
+details.closed-forms .card { margin-top: 10px; }
+@media (max-width: 1000px) { section.wx, section.cite { scroll-margin-top: 150px; } }
