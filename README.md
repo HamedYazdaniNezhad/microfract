@@ -27,6 +27,10 @@ The launchers create a private environment in `.venv` inside this folder the fir
 Nothing is installed system-wide; delete the folder to remove everything.
 If double-clicking does nothing on macOS or Linux, open a terminal in the folder and type `bash microfract.sh`.
 
+## Fibre-resin cracking model
+
+`mwfrac/` computes heating along carbon fibres and the debonding it causes in epoxy (see `mwfrac/README.md`). Its results are on the explorer page *Fibre-resin cracking*.
+
 ## The explorer
 
 `microfract gui` (or any launcher) opens the explorer in your browser, served from your own computer

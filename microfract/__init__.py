@@ -5,4 +5,4 @@ microfract_proc (polymer dielectrics, laminate cure), microfract_frac (phase-fie
 microfract_bridge (constitutive laws), fbg (grating re-analysis), reproduce (paper results).
 This package adds the command-line tool and the local web explorer.
 """
-__version__ = "0.4.0"
+__version__ = "0.5.0"

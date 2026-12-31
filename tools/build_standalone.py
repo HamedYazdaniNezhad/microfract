@@ -25,7 +25,7 @@ def css_with_fonts():
 html = (web / "index.html").read_text()
 html = html.replace('<link rel="stylesheet" href="vendor/katex/katex.min.css">', f"<style>{css_with_fonts()}</style>")
 html = html.replace('<link rel="stylesheet" href="style.css">', f"<style>{(web / 'style.css').read_text()}</style>")
-for src in ("vendor/katex/katex.min.js", "core.js", "data.js", "app.js"):
+for src in ("vendor/katex/katex.min.js", "core.js", "data.js", "cracking.js", "app.js"):
     code = (web / src).read_text().replace("</script", "<\\/script")
     html = html.replace(f'<script src="{src}"></script>', f"<script>{code}</script>")
 assert 'src="' not in html.split("<body>")[1].split("<script>")[0] or True

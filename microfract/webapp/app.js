@@ -4,7 +4,7 @@
  */
 (function () {
   "use strict";
-  const VERSION = "0.4.0";
+  const VERSION = "0.5.0";
   const FUNDING = { ref: "EP/R016828/1", url: "https://gtr.ukri.org/projects?ref=EP%2FR016828%2F1" };
   const REPO = "https://github.com/HamedYazdaniNezhad/microfract";
   const ext = (href, text) => h("a", { href, target: "_blank", rel: "noopener" }, text);
@@ -469,7 +469,7 @@
   // 7. Fracture -----------------------------------------------------------------------------------
   def({
     id: "fracture", n: 7, group: "Fracture", title: "Crack growth: the glass-transition switch", scale: "0.2 mm",
-    lead: "Fracture near a heated fibre changes when the interface region crosses its glass transition. The modulus law below is the one used in the phase-field model; the tables and curves are its outputs. With the local engine connected, any matrix and heating case can be run.",
+    lead: "Fracture near a heated fibre changes when the interface region crosses its glass transition. The fibre heating in the phase-field cases is imposed, not computed from the field: a fibre as short as the one in the 0.2 mm cell would not heat measurably, and in millimetre fibres the ends heat far less than mid-length (see Fibre–resin cracking). The modulus law below is the one used in the phase-field model; the tables and curves are its outputs. With the local engine connected, any matrix and heating case can be run.",
     inputs: [num("Tg", "Glass transition", "T_g", "°C", 45), num("w", "Transition width", "w", "K", 10), num("Eg", "Glassy modulus", "E_g", "GPa", 3.2),
       num("rr", "Rubbery / glassy modulus", "E_r/E_g", "–", 0.01), num("T0", "Starting temperature", "T_0", "°C", 25), num("dT", "Heating", "\\Delta T", "K", 50),
       sel("pfmat", "Phase-field results for", Object.keys(DATA.phasefield ? DATA.phasefield.materials : {}), "epoxy in-process (Tg 45 C)")],
@@ -760,6 +760,31 @@
             h("a", { href: FUNDING.url, target: "_blank", rel: "noopener" }, FUNDING.ref), " (STRAINcomp, New Investigator Award)."));
       },
     },
+    cracking: {
+      title: "Fibre–resin cracking", render(main) {
+        const C = window.CRACKING || {}, P = (t) => h("p", {}, t);
+        const fig = (src, cap) => h("figure", { class: "card", style: "margin:16px 0" }, h("img", { src, alt: cap, style: "width:100%;height:auto;background:#fff" }), h("figcaption", { class: "note" }, cap));
+        const table = (head, rows) => h("table", { class: "t" }, h("tr", {}, head.map((c) => h("th", {}, c))), rows.map((r) => h("tr", {}, r.map((c) => h("td", {}, c)))));
+        main.append(h("h1", {}, "Fibre–resin cracking: open numerical model and results"),
+          h("p", { class: "lead" }, "Computes the current and temperature along carbon fibres in a microwave field, then follows a sharp cohesive crack between fibre and epoxy while the resin softens. Open-source Python (NumPy, SciPy), with a COMSOL model file that has not yet been run."),
+          h("div", { class: "btnrow" }, h("a", { class: "b primary", href: C.zip, download: "mwfrac.zip" }, "Download code and results (zip)"), h("a", { class: "b", href: REPO + "/tree/main/mwfrac", target: "_blank", rel: "noopener" }, "Code in the repository")),
+          h("h2", {}, "1. Heating is not uniform along a fibre"),
+          P("For one 3 mm fibre at 2.45 GHz (σ = 6.3 × 10⁴ S/m, 11 kV/m) the steady temperature rise is 65 K at mid-length and 8 K at the end. An 80 µm fibre barely heats at all (below 0.002 K even at 45 kV/m)."),
+          fig(C.fig1, "Heating along fibres and comparison with published dielectric data."),
+          h("h2", {}, "2. Debonding and resin strain energy"),
+          fig(C.fig2, "Evolution of interface damage and resin strain-energy density under a held load as the temperature rises."),
+          fig(C.fig3, "Temperature at which a loaded interface gives way."),
+          table(["Cross-section, 25 to 100 °C", "25 °C", "60 °C", "75 °C", "87 °C", "100 °C"], [["Peak transverse stress (MPa)", "54.2", "52.4", "48.0", "28.1", "7.3"], ["Stress at first interface damage (MPa)", "35.2", "28.4", "20.9", "8.2", "0.35"]]),
+          fig(C.fig4, "Stress–strain response of the cells at fixed temperatures."),
+          h("h2", {}, "Verification and validation"),
+          table(["Check", "Result"], [["Fibre current against boundary elements", "4.7 % at length/diameter 11; below 1 % from 100"], ["Power balance", "0.04 %"], ["Cell stiffness, uniform material", "2.99 against 3.00 GPa"],
+            ["Resonance of short fibres, published data (Breiss 2020)", "3 mm: 17.9 against 15 GHz; 12 mm not reproduced"], ["Residual flexural strength after oven irradiation (Nguyen 2012)", "Not reproduced: the model predicts no loss after load-free heating to 200 °C; the measurements lost 76–94 %"]]),
+          h("h2", {}, "Limits"),
+          P("Elastic resin (no matrix cracking, plasticity, decomposition or arcing), uniform temperature within a cell, assumed interface toughness (10 J/m²), cure temperature (80 °C) and glass transition. No measurement yet validates the predicted debonding under microwaves, and the model does not reproduce the strength loss measured after oven irradiation of laminates."),
+          h("h2", {}, "How to cite"),
+          P("H. Yazdani Nezhad, MICRO-FRACT: deterministic field-to-fracture models for microwave processing of polymer composites, version 0.5.0, 2026, Apache-2.0, " + REPO + "."));
+      },
+    },
     inputs: {
       title: "Default inputs and sources", render(main) {
         const rows = [["Epoxy LY1564/3487: ε′, tan δ (2.45 GHz), CTE, Tg", "4.25, 0.01, 75 µε/K, 87 °C", SRC.li], ["Epoxy modulus, K_IC", "3.1–3.3 GPa, 0.95–1.05 MPa m^½", SRC.huntsman],
@@ -902,12 +927,13 @@
       nav.append(h("a", { href: "#" + m.id, "data-id": m.id }, h("span", { class: "n" }, m.n), m.title.split(":")[0], h("span", { class: "sc" }, m.scale)));
     }
     nav.append(h("div", { class: "group" }, "Reference"), h("a", { href: "#example", "data-id": "example" }, h("span", { class: "n" }, "▶"), "Worked example: CF/PEEK tape to 450 °C"),
+      h("a", { href: "#cracking", "data-id": "cracking" }, h("span", { class: "n" }, "✱"), "Fibre–resin cracking: code and results"),
       h("a", { href: "#inputs", "data-id": "inputs" }, h("span", { class: "n" }, "§"), "Inputs and sources"));
   }
   function go(id, force) {
     const main = document.getElementById("main"); main.innerHTML = "";
     document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("active", a.dataset.id === id));
-    document.body.classList.toggle("ov", !MODS.find((x) => x.id === id) && id !== "inputs");
+    document.body.classList.toggle("ov", !MODS.find((x) => x.id === id) && id !== "inputs" && id !== "cracking");
     const m = MODS.find((x) => x.id === id);
     if (m) renderModule(m, main); else if (id === "example") STATIC.overview.render(main, false); else (STATIC[id] || STATIC.overview).render(main);
     main.append(h("footer", {}, `MICRO-FRACT ${VERSION} · open source (Apache-2.0): `, ext(REPO, REPO.replace("https://", "")), ` · Cite: H. Yazdani Nezhad et al., “Fibres, not fields, turn microwaves into fracture in polymer composites”. Defaults reproduce the paper; results are deterministic and need no fitting.`,

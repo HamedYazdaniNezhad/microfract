@@ -1,0 +1,27 @@
+case,cell,interface_law,T_C,initiation_strain_pct,initiation_stress_MPa,first_open_crack_strain_pct,first_open_crack_stress_MPa,peak_stress_MPa,strain_at_peak_pct
+rve_soft_25,cross-section,soft,25,0.525,35.198,none,none,54.2,1.475
+end_soft_25,fibre end,soft,25,0.05,2.037,1.85,63.979,,
+rve_soft_60,cross-section,soft,60,0.425,28.417,none,none,52.4,1.525
+end_soft_60,fibre end,soft,60,0.35,14.19,1.65,55.815,,
+rve_soft_75,cross-section,soft,75,0.325,20.863,none,none,48.0,1.525
+end_soft_75,fibre end,soft,75,0.25,9.377,1.65,50.033,,
+rve_soft_87,cross-section,soft,87,0.175,8.195,none,none,28.1,1.525
+end_soft_87,fibre end,soft,87,0.15,3.163,1.55,25.836,,
+rve_soft_100,cross-section,soft,100,0.025,0.35,none,none,7.3,1.575
+end_soft_100,fibre end,soft,100,0.15,0.505,1.65,4.557,,
+rve_const_25,cross-section,const,25,0.525,35.198,none,none,54.2,1.475
+end_const_25,fibre end,const,25,0.05,2.037,1.85,63.979,,
+rve_const_60,cross-section,const,60,0.425,28.419,none,none,52.5,1.525
+end_const_60,fibre end,const,60,0.35,14.19,1.65,55.852,,
+rve_const_75,cross-section,const,75,0.325,20.865,none,none,51.3,1.525
+end_const_75,fibre end,const,75,0.25,9.378,1.65,50.701,,
+rve_const_87,cross-section,const,87,0.275,12.894,none,none,46.0,1.675
+end_const_87,fibre end,const,87,0.25,5.275,1.75,31.808,,
+rve_const_100,cross-section,const,100,0.325,4.721,none,none,22.3,1.975
+end_const_100,fibre end,const,100,1.15,3.88,3.65,11.352,,
+rve_soft_25_fine,cross-section,soft,25,0.525,35.168,none,none,53.8,1.425
+rve_soft_25_seed5,cross-section,soft,25,0.525,34.947,none,none,55.4,1.725
+rve_soft_25_seed7,cross-section,soft,25,0.525,36.542,none,none,57.6,1.925
+rve_soft_25_gc50,cross-section,soft,25,0.525,35.199,none,none,61.8,1.975
+end_soft_25_fine,fibre end,soft,25,0.05,2.035,1.85,63.968,,
+end_soft_25_gc50,fibre end,soft,25,0.05,2.037,none,none,,

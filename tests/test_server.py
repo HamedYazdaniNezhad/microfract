@@ -33,7 +33,7 @@ def post(u, obj):
 
 
 def test_page_and_assets(url):
-    for path in ("/", "/core.js", "/app.js", "/data.js", "/style.css", "/vendor/katex/katex.min.js", "/vendor/katex/katex.min.css"):
+    for path in ("/", "/core.js", "/app.js", "/data.js", "/cracking.js", "/style.css", "/vendor/katex/katex.min.js", "/vendor/katex/katex.min.css"):
         code, body = get(url + path)
         assert code == 200 and len(body) > 100, path
 

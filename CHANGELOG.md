@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 (2026-12-23)
+
+- New `mwfrac/`: current and temperature along fibres, and fibre-resin debonding with a sharp cohesive crack.
+- New explorer page with its figures, checks, limits and a code download.
+- Crack-growth module now states that its fibre heating is imposed, not computed from the field.
+
 ## Unreleased
 
 - Overview: two-minute explainer video (plays on arrival, muted; `docs/media/`).
